@@ -1,0 +1,49 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: toolbox_inventory
+      POSTGRES_USER: toolbox
+      POSTGRES_PASSWORD: toolbox
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./apps/api/db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U toolbox -d toolbox_inventory"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://toolbox:toolbox@postgres:5432/toolbox_inventory
+      JWT_SECRET: replace-with-a-long-random-secret
+      PORT: 4000
+      CORS_ORIGIN: http://localhost:8080
+      PUBLIC_APP_URL: http://localhost:8080
+      DEFAULT_ADMIN_EMAIL: admin@toolbox.local
+      DEFAULT_ADMIN_PASSWORD: ChangeMe123!
+    ports:
+      - "4000:4000"
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+      args:
+        VITE_API_URL: http://localhost:4000/api
+    depends_on:
+      - api
+    ports:
+      - "8080:80"
+
+volumes:
+  postgres-data:

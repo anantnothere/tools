@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "ToolboxOps",
+    "slug": "toolbox-ops",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "scheme": "toolboxops",
+    "userInterfaceStyle": "light",
+    "assetBundlePatterns": ["**/*"],
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.toolboxops.inventory"
+    },
+    "android": {
+      "package": "com.toolboxops.inventory",
+      "usesCleartextTraffic": true,
+      "permissions": ["CAMERA"]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow ToolboxOps to scan toolbox QR labels."
+        }
+      ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "replace-after-eas-init"
+      }
+    }
+  }
+}
